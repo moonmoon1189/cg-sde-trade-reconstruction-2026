@@ -1,15 +1,15 @@
 """
-CG-SDE Sampling for Counterfactual Reconstruction
-Reference: Section 4 of the manuscript
+CG-SDE Day-Indexed Conditional Stress-Response Sampling
+Reference: Section 2.4 and Appendix C Algorithm 1 of the manuscript
 """
 
+from typing import Optional
 import torch
-import numpy as np
 from models import ConditionalGraphSDE, PoincareManifold
 
 
 def load_model(model_path: str, config: dict) -> ConditionalGraphSDE:
-    """Load trained CG-SDE model"""
+    """Load trained CG-SDE model checkpoint."""
     model = ConditionalGraphSDE(
         node_dim=config['node_dim'],
         hidden_dim=config['hidden_dim'],
@@ -20,39 +20,37 @@ def load_model(model_path: str, config: dict) -> ConditionalGraphSDE:
         theta_max=config['theta_max'],
         T=config['T'],
         dropout=config['dropout'],
-        leaky_slope=config['leaky_slope']
+        leaky_slope=config['leaky_slope'],
     )
-    model.load_state_dict(torch.load(model_path))
+    model.load_state_dict(torch.load(model_path, map_location='cpu'))
     model.eval()
     return model
 
 
-def generate_counterfactual_reconstruction(
-        model: ConditionalGraphSDE,
-        num_nodes: int = 2464,
-        node_dim: int = 64,
-        device: str = 'cuda'
+def generate_conditional_stress_sample(
+    model: ConditionalGraphSDE,
+    num_nodes: int = 2464,
+    node_dim: int = 64,
+    b_i: Optional[torch.Tensor] = None,
+    eps_i: Optional[torch.Tensor] = None,
+    device: str = 'cuda',
 ) -> torch.Tensor:
-    """Generate counterfactual reconstruction from pure noise"""
-    # Sample pure noise state
-    noise_state = torch.randn(1, num_nodes, node_dim).to(device)
-
-    # Apply projection to Poincaré ball
+    """Generate one day-indexed conditional stress-response state via Algorithm 1."""
+    noise_state = torch.randn(1, num_nodes, node_dim, device=device)
     manifold = PoincareManifold(dim=node_dim)
-    noise_state = manifold.project_to_ball(noise_state)
+    noise_state = manifold.clip_to_ball(noise_state)
 
-    # Generate condition matrix
-    condition = torch.randn_like(noise_state).to(device)
+    condition = torch.randn_like(noise_state)
+    adjacency = torch.ones(num_nodes, num_nodes, device=device)
 
-    # Create adjacency matrix
-    adjacency = torch.ones(num_nodes, num_nodes).to(device)
-
-    # Reconstruct
+    model.eval()
     with torch.no_grad():
         reconstructed = model.reconstruct(
             Y_T=noise_state,
             C=condition,
-            adjacency=adjacency
+            adjacency=adjacency,
+            b_i=b_i,
+            eps_i=eps_i,
         )
 
     return reconstructed
@@ -60,7 +58,6 @@ def generate_counterfactual_reconstruction(
 
 def main():
     device = 'cuda' if torch.cuda.is_available() else 'cpu'
-
     config = {
         'node_dim': 64,
         'hidden_dim': 256,
@@ -71,15 +68,12 @@ def main():
         'theta_max': 20.0,
         'T': 1.0,
         'dropout': 0.15,
-        'leaky_slope': 0.2
+        'leaky_slope': 0.2,
     }
 
-    model = load_model('cg_sde_model.pt', config)
-    model = model.to(device)
-
-    reconstructed = generate_counterfactual_reconstruction(model, device=device)
-    print(f"Reconstruction shape: {reconstructed.shape}")
-    print("Reconstruction completed successfully.")
+    model = load_model('cg_sde_model.pt', config).to(device)
+    sample_state = generate_conditional_stress_sample(model, device=device)
+    print(f"Conditional sample shape: {sample_state.shape}")
 
 
 if __name__ == '__main__':

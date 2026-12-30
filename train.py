@@ -1,6 +1,6 @@
 """
 CG-SDE Training Entry Point
-Reference: Section 3.2 of the manuscript
+Reference: Section 3.1-3.2 and training_config.yaml
 """
 
 import torch
@@ -26,7 +26,7 @@ def main():
         'lr': 2e-4,
         'weight_decay': 1e-4,
         'shadow_decay': 0.999,
-        'device': 'cuda' if torch.cuda.is_available() else 'cpu'
+        'device': 'cuda' if torch.cuda.is_available() else 'cpu',
     }
 
     torch.manual_seed(42)
@@ -34,16 +34,16 @@ def main():
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(42)
 
-    # Load data
+    # Training partition: 2000-2010 daily synthetic slices (11 years * 365 = 4015 snapshots)
     dataset = TradeNetworkDataset(
         tensor_path='data/wiod_daily_interpolated.npy',
-        time_indices=list(range(2000, 2011)),
-        node_dim=config['node_dim']
+        time_indices=list(range(0, 4015)),
+        node_dim=config['node_dim'],
     )
     train_loader = DataLoader(
         dataset,
         batch_size=config['batch_size'],
-        shuffle=True
+        shuffle=True,
     )
 
     model = ConditionalGraphSDE(
@@ -56,7 +56,7 @@ def main():
         theta_max=config['theta_max'],
         T=config['T'],
         dropout=config['dropout'],
-        leaky_slope=config['leaky_slope']
+        leaky_slope=config['leaky_slope'],
     )
 
     model = train_model(
@@ -66,7 +66,7 @@ def main():
         lr=config['lr'],
         weight_decay=config['weight_decay'],
         shadow_decay=config['shadow_decay'],
-        device=config['device']
+        device=config['device'],
     )
 
     torch.save(model.state_dict(), 'cg_sde_model.pt')

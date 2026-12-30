@@ -1,15 +1,21 @@
 data:
   feature_dim: 64
   num_nodes: 2464
+  num_daily_snapshots: 5475
   tensor_path: data/wiod_daily_interpolated.npy
-  train_end_year: 2010
   train_start_year: 2000
-  val_end_year: 2014
-  val_start_year: 2011
+  train_end_year: 2010
+  train_daily_snapshots: 4015
+  val_year: 2011
+  val_daily_snapshots: 365
+  test_start_year: 2012
+  test_end_year: 2014
+  test_daily_snapshots: 1095
 model:
   K: 1000
   M: 3
   T: 1.0
+  delta_tau: 0.001
   dropout: 0.15
   hidden_dim: 256
   leaky_slope: 0.2
@@ -17,6 +23,9 @@ model:
   num_layers: 4
   theta_max: 20.0
   theta_min: 0.1
+  disk_clip_eps: 1.0e-5
+  dykstra_max_iter: 50
+  dykstra_tol: 1.0e-6
 random_seed: 42
 training:
   batch_size: 16
@@ -28,5 +37,5 @@ training:
   learning_rate: 0.0002
   scheduler: cosine_annealing
   shadow_update_decay: 0.999
-  shadow_update_frequency: 5000
+  shadow_update_rounds: 5000
   weight_decay: 0.0001

@@ -1,188 +1,245 @@
 {
+  "manuscript_title": "Conditional Diffusion Stress Testing of Global Trade Disturbances in a Synthetic High-Frequency Proxy Network",
+  "scope_disclaimer": "Model-internal synthetic-reference reconstruction alignment and conditional stress-testing metrics within a nominal trade flow preserving synthetic proxy network; not out-of-sample daily trade forecasting or independent external validation.",
   "model_configuration": {
     "node_dim": 64,
     "hidden_dim": 256,
     "num_layers": 4,
     "M": 3,
     "K": 1000,
+    "delta_tau": 0.001,
     "theta_min": 0.1,
     "theta_max": 20.0,
     "T": 1.0,
     "dropout": 0.15,
     "leaky_slope": 0.2,
+    "shadow_decay": 0.999,
+    "dykstra_max_iter": 50,
+    "dykstra_tol": 1e-06,
+    "disk_clip_eps": 1e-05,
     "random_seed": 42
   },
-  "fidelity_evaluation": {
-    "figure_4b": {
+  "synthetic_reference_alignment": {
+    "figure_4b_table_7_baseline": {
       "R2": 0.963,
       "RMSE": 0.053,
       "MAE": 0.042,
-      "sample_size": 5475,
-      "time_span": "2012-2014"
+      "test_daily_snapshots": 1095,
+      "total_proxy_daily_snapshots_2000_2014": 5475,
+      "time_span": "2012-2014",
+      "tier_slice_mae_minmax_scale": {
+        "core_hubs": 0.014,
+        "secondary_nodes": 0.010,
+        "peripheral_nodes": 0.008,
+        "long_tail_p95_plus": 0.016
+      }
     }
   },
-  "core_route_disruption": {
-    "figure_5": {
-      "nodes": [
+  "conditional_stress_response": {
+    "figure_5_section_4_4": {
+      "representative_nodes": [
         "N1",
         "N4",
         "N7",
         "N8"
       ],
-      "hit_rate_30_percent_threshold": 0.915,
-      "bootstrap_iterations": 5000,
-      "confidence_interval": 95
+      "hub_survival_hit_rate_30_percent_threshold": 0.915,
+      "conditional_generative_draws_per_shock": 5000,
+      "conditional_percentile_interval": 95
     }
   },
-  "baseline_adversarial": {
-    "table_11": {
+  "baseline_comparisons": {
+    "table_19": {
+      "nar_block_bootstrap_replicates": 5000,
+      "bonferroni_alpha": 0.0025,
       "CG_SDE_full": {
         "mu_res": 0.042,
         "se": 0.0031,
         "ci_99_lower": 0.034,
-        "ci_99_upper": 0.05
+        "ci_99_upper": 0.050
       },
       "GraphSDE_continuous": {
         "mu_res": 0.068,
         "se": 0.0042,
+        "ci_99_lower": 0.057,
+        "ci_99_upper": 0.079,
         "cohen_d": 0.85,
-        "p_value": 0.01
+        "permutation_p_value": "<0.0002"
       },
       "CG_SDE_without_ScoreGNN": {
         "mu_res": 0.086,
         "se": 0.0051,
+        "ci_99_lower": 0.073,
+        "ci_99_upper": 0.099,
         "cohen_d": 1.12,
-        "p_value": 0.01
+        "permutation_p_value": "<0.0002"
       },
       "HGCN_with_GAT": {
         "mu_res": 0.092,
         "se": 0.0055,
+        "ci_99_lower": 0.078,
+        "ci_99_upper": 0.106,
         "cohen_d": 1.24,
-        "p_value": 0.01
+        "permutation_p_value": "<0.0002"
       },
-      "Graph_Transformer": {
-        "mu_res": 0.105,
-        "se": 0.006,
-        "cohen_d": 1.36,
-        "p_value": 0.01
-      },
-      "ST_DGAT": {
+      "ST_DGAT_adapted": {
         "mu_res": 0.117,
         "se": 0.0065,
+        "ci_99_lower": 0.100,
+        "ci_99_upper": 0.134,
         "cohen_d": 1.48,
-        "p_value": 0.001
+        "permutation_p_value": "<0.0002"
       }
+    },
+    "table_20_unprojected_reference": {
+      "CG_SDE_full_without_projection": 0.142,
+      "GraphSDE_without_projection": 0.151,
+      "interpolation_rule_direct_output_without_projection": 0.096,
+      "interpolation_rule_direct_output_with_projection": 0.089
     }
   },
   "flow_projection_ablation": {
-    "table_12": {
-      "Proposed_Hyperbolic": {
+    "table_21": {
+      "Manifold_Retracted_Flow_Projection_Pi_C": {
         "mu_res": 0.042,
         "boundary_drift": 0.001,
-        "violation_rate": 0.0
+        "violation_rate_percent": 0.0
       },
-      "Standard_Euclidean": {
+      "Standard_Euclidean_Projection_Baseline": {
         "mu_res": 0.079,
         "boundary_drift": 0.034,
-        "violation_rate": 0.12
+        "violation_rate_percent": 0.12
       },
-      "Unconstrained": {
+      "Unconstrained_Topology_without_Projection": {
         "mu_res": 0.142,
         "boundary_drift": 0.115,
-        "violation_rate": 8.45
+        "violation_rate_percent": 8.45
+      }
+    },
+    "table_22_independent_feasibility": {
+      "Manifold_Retracted_Flow_Projection_Pi_C": {
+        "sectoral_io_balance_dev": 0.023,
+        "national_net_export_dev": 0.017,
+        "nonnegativity_violation_percent": 0.0,
+        "technical_coeff_dev": 0.019
       }
     }
   },
-  "phase_transition": {
-    "figure_7": {
-      "phase_I_boundary": 0.52,
-      "phase_II_boundary": 0.68,
-      "phase_III_boundary": 0.75,
+  "model_implied_transition_regime": {
+    "figure_7_table_23": {
+      "stage_I_upper": 0.52,
+      "stage_II_upper_transition_point": 0.72,
+      "stage_III_regime": "Model-Implied Low-Survival Dispersion",
       "MIC": 0.87,
-      "maximum_lyapunov_exponent": 1.45,
-      "bifurcation_interval": [
+      "MIC_ci_99": [
+        0.82,
+        0.91
+      ],
+      "model_implied_transition_interval": [
         0.68,
         0.75
       ]
     }
   },
   "sensitivity_analysis": {
-    "table_14": {
+    "table_24": {
       "survival_threshold_20": {
-        "hit_rate": 84.2
+        "hit_rate_percent": 84.2
       },
       "survival_threshold_30": {
-        "hit_rate": 91.5
+        "hit_rate_percent": 91.5
       },
       "survival_threshold_40": {
-        "hit_rate": 96.7
+        "hit_rate_percent": 96.7
       },
       "shock_limit_minus80to85": {
+        "delta_critical": 0.68,
         "MIC": 0.85
       },
       "shock_limit_minus90": {
+        "delta_critical": 0.72,
         "MIC": 0.87
       },
       "shock_limit_minus95to100": {
+        "delta_critical": 0.75,
         "MIC": 0.82
       }
     }
   },
-  "external_validation": {
-    "table_8": {
+  "validation_year_historical_consistency": {
+    "table_13_tohoku_synthetic_alignment": {
       "full_sample": {
         "MAE": 0.051,
         "RMSE": 0.063,
         "spearman": 0.89,
-        "hit_rate": 92.4
+        "hit_rate_percent": 92.4
       },
       "primary_manufacturing": {
         "MAE": 0.058,
         "RMSE": 0.071,
         "spearman": 0.86,
-        "hit_rate": 91.2
+        "hit_rate_percent": 91.2
       },
       "high_tech_electronics": {
         "MAE": 0.043,
         "RMSE": 0.052,
         "spearman": 0.91,
-        "hit_rate": 94.6
+        "hit_rate_percent": 94.6
       },
       "downstream_logistical": {
         "MAE": 0.049,
         "RMSE": 0.061,
         "spearman": 0.88,
-        "hit_rate": 90.8
+        "hit_rate_percent": 90.8
       }
     },
-    "table_9": {
-      "top10_core": {
-        "empirical": -24.5,
-        "predicted": -21.3,
+    "table_14_japanese_tier_alignment": {
+      "top10_core_hubs": {
+        "empirical_contraction_percent": -24.5,
+        "simulated_contraction_percent": -21.3,
         "RMSE": 0.038,
-        "tracking_error": 3.2
+        "absolute_tracking_error_pp": 3.2
       },
       "secondary_manufacturing": {
-        "empirical": -11.2,
-        "predicted": -16.4,
+        "empirical_contraction_percent": -11.2,
+        "simulated_contraction_percent": -16.4,
         "RMSE": 0.065,
-        "tracking_error": 5.2
+        "absolute_tracking_error_pp": 5.2
       },
       "peripheral_services": {
-        "empirical": -3.1,
-        "predicted": -10.5,
+        "empirical_contraction_percent": -3.1,
+        "simulated_contraction_percent": -10.5,
         "RMSE": 0.081,
-        "tracking_error": 7.4
+        "absolute_tracking_error_pp": 7.4
       },
-      "global_network": {
-        "empirical": -5.4,
-        "predicted": -8.9,
-        "RMSE": 0.057,
-        "tracking_error": 3.5
-      }
+      "global_network_macro_average": null
+    },
+    "table_16_oecd_monthly_consistency_2011": {
+      "evaluable_cells": 248,
+      "matching_sign_cells": 220,
+      "descriptive_mom_concordance": 0.887,
+      "unweighted_mean_max_month_gap": 1.37,
+      "unweighted_mean_spearman": 0.850,
+      "unweighted_mean_cum_abs_tracking_error_pp": 2.35,
+      "independence_binomial_ci_omitted": true
     }
   },
-  "data_generation_timestamp": "2026-08-04",
+  "uncertainty_summary": {
+    "table_D4_rss_envelope": {
+      "sampling_sd_5000_generative_draws": 0.0015,
+      "training_sd_20_initializations": 0.0032,
+      "nar_block_bootstrap_se_5000_replicates": 0.0031,
+      "rss_total_sd": 0.0070,
+      "run_level_99_interval": [
+        0.0240,
+        0.0600
+      ]
+    },
+    "table_D9_20_init_ci_of_mean": [
+      0.0402,
+      0.0438
+    ]
+  },
   "computational_environment": {
     "hardware": "NVIDIA A100 Tensor Core GPU 80GB VRAM",
     "os": "Ubuntu 22.04",
